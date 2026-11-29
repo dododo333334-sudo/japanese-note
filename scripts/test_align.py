@@ -76,6 +76,15 @@ class AlignReadingTest(unittest.TestCase):
         self.assertFalse(fallback)
         self.assertEqual(segments, [{"t": "すみません"}])
 
+    def test_wifi_reading_stays_on_the_latin_word(self) -> None:
+        segments, fallback = add_note.align_reading(
+            "Wi-Fiはありますか？",
+            "ワイファイはありますか？",
+            add_note.load_overrides(),
+        )
+        self.assertFalse(fallback)
+        self.assertEqual(add_note_format(segments), "Wi-Fi(ワイファイ)はありますか？")
+
     def test_arrival_and_outfit_keep_each_reading(self) -> None:
         overrides = add_note.load_overrides()
         arrived, arrived_fallback = add_note.align_reading("今来たところ", "いまきたところ", overrides)
