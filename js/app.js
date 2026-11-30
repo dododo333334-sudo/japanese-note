@@ -15,17 +15,17 @@
   const searchForm = document.getElementById("search-form");
   const searchInput = document.getElementById("search");
   const clearButton = document.getElementById("clear-search");
+  const mainEl = document.getElementById("main");
   const FIXED_SITUATIONS = ["招呼用語", "問路與求助", "便利商店", "餐廳", "搭車與買票", "時間與數字"];
   const UNCATEGORIZED = "未分類";
   const speech = {
     supported: typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance === "function",
-    voice: null,
-    voicesReady: false,
-    voicesChanged: false,
+    noticeShown: false,
+    dismissed: false,
     activeButton: null,
     utterance: null,
   };
-  const VOICE_STORAGE_KEY = "jp-notes-voice";
+  const SPEECH_NOTICE = "此裝置沒有日文語音，無法播放。iPhone 可到 設定 > 輔助使用 > 朗讀內容 > 聲音 下載日文語音；Android 可在 文字轉語音設定 安裝日文語音資料。";
 
   setupSpeech();
 
@@ -56,131 +56,31 @@
   init();
 
   function setupSpeech() {
-    const preview = document.getElementById("voice-preview");
-    const select = document.getElementById("voice-select");
-    if (preview) preview.addEventListener("click", speakJapanese);
-    if (select) {
-      select.addEventListener("change", function () {
-        writeStoredVoice(select.value);
-        applyChosenVoice();
-      });
-    }
-    if (!speech.supported) {
-      renderVoicePicker([]);
-      return;
-    }
-    const synth = window.speechSynthesis;
-    function onVoicesChanged() {
-      speech.voicesChanged = true;
-      refreshVoices();
-    }
-    if (typeof synth.addEventListener === "function") {
-      synth.addEventListener("voiceschanged", onVoicesChanged);
-    } else {
-      synth.onvoiceschanged = onVoicesChanged;
-    }
-    refreshVoices();
-  }
-
-  function refreshVoices() {
-    if (!speech.supported) {
-      renderVoicePicker([]);
-      return;
-    }
-    const voices = window.speechSynthesis.getVoices() || [];
-    if (!voices.length && !speech.voicesChanged) return;
-    speech.voicesReady = voices.length > 0;
-    renderVoicePicker(japaneseVoices(voices));
-    applyChosenVoice();
-  }
-
-  function japaneseVoices(voices) {
-    return (voices || []).filter(function (voice) {
-      return voice && typeof voice.lang === "string" && langOf(voice).startsWith("ja");
-    }).slice().sort(function (a, b) {
-      const rank = (langOf(a).startsWith("ja-jp") ? 0 : 1) - (langOf(b).startsWith("ja-jp") ? 0 : 1);
-      if (rank) return rank;
-      return String(a.name).localeCompare(String(b.name), "ja");
-    });
-  }
-
-  function applyChosenVoice() {
-    if (!speech.supported) {
-      speech.voice = null;
-      return;
-    }
-    speech.voice = chosenVoice(window.speechSynthesis.getVoices() || []);
-  }
-
-  function chosenVoice(voices) {
-    const ja = japaneseVoices(voices);
-    const stored = readStoredVoice();
-    if (stored) {
-      const match = ja.find(function (voice) { return voice.voiceURI === stored; });
-      if (match) return match;
-      if (ja.length) writeStoredVoice("");
-    }
-    return pickJapaneseVoice(voices);
-  }
-
-  function readStoredVoice() {
     try {
-      return localStorage.getItem(VOICE_STORAGE_KEY) || "";
-    } catch (error) {
-      return "";
-    }
-  }
-
-  function writeStoredVoice(value) {
-    try {
-      if (value) localStorage.setItem(VOICE_STORAGE_KEY, value);
-      else localStorage.removeItem(VOICE_STORAGE_KEY);
+      localStorage.removeItem("jp-notes-voice");
     } catch (error) {
       /* private mode can refuse storage */
     }
+    if (!speech.supported) showSpeechNotice();
   }
 
-  function renderVoicePicker(jaVoices) {
-    const picker = document.getElementById("voice-picker");
-    const select = document.getElementById("voice-select");
-    const empty = document.getElementById("voice-empty");
-    if (!picker || !select || !empty) return;
-    const known = speech.voicesReady || speech.voicesChanged || !speech.supported;
-    if (known && !jaVoices.length) {
-      picker.hidden = true;
-      empty.hidden = false;
-      return;
-    }
-    picker.hidden = false;
-    empty.hidden = true;
-    const stored = readStoredVoice();
-    const names = jaVoices.map(function (voice) { return voice.name; });
-    select.replaceChildren();
-    const fallback = document.createElement("option");
-    fallback.value = "";
-    fallback.textContent = "預設";
-    select.appendChild(fallback);
-    jaVoices.forEach(function (voice) {
-      const option = document.createElement("option");
-      option.value = voice.voiceURI;
-      const duplicate = names.filter(function (name) { return name === voice.name; }).length > 1;
-      option.textContent = duplicate ? voice.name + "（" + voice.lang + "）" : voice.name;
-      select.appendChild(option);
+  function showSpeechNotice() {
+    if (speech.noticeShown || speech.dismissed) return;
+    speech.noticeShown = true;
+    const box = document.createElement("div");
+    box.className = "speech-notice";
+    box.setAttribute("role", "status");
+    const text = document.createElement("p");
+    text.textContent = SPEECH_NOTICE;
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "關閉";
+    close.addEventListener("click", function () {
+      speech.dismissed = true;
+      box.remove();
     });
-    select.value = stored && jaVoices.some(function (voice) { return voice.voiceURI === stored; }) ? stored : "";
-  }
-
-  function langOf(voice) {
-    return voice.lang.toLowerCase().replace(/_/g, "-");
-  }
-
-  function pickJapaneseVoice(voices) {
-    const list = (voices || []).filter(function (voice) {
-      return voice && typeof voice.lang === "string";
-    });
-    return list.find(function (voice) { return langOf(voice).startsWith("ja-jp"); })
-      || list.find(function (voice) { return langOf(voice).startsWith("ja"); })
-      || null;
+    box.append(text, close);
+    mainEl.insertBefore(box, mainEl.firstChild);
   }
 
   function spokenJapanese(item) {
@@ -214,7 +114,7 @@
     const button = event.currentTarget;
     const text = button.dataset.speak || "";
     if (!speech.supported) {
-      renderVoicePicker([]);
+      showSpeechNotice();
       return;
     }
     const synth = window.speechSynthesis;
@@ -222,20 +122,12 @@
       stopSpeech();
       return;
     }
-    const voices = synth.getVoices() || [];
-    if (voices.length || speech.voicesChanged) {
-      speech.voicesReady = voices.length > 0;
-      renderVoicePicker(japaneseVoices(voices));
-      speech.voice = chosenVoice(voices);
-      if (!speech.voice) return;
-    }
     const previous = speech.activeButton;
     setPlaying(button);
     if (previous) synth.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "ja-JP";
     utterance.rate = 0.8;
-    if (speech.voice) utterance.voice = speech.voice;
     function stillCurrent() {
       return speech.utterance === utterance && speech.activeButton === button;
     }
