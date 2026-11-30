@@ -494,59 +494,6 @@ mark {
   text-decoration: none;
 }
 
-.voice-settings {
-  margin-top: 0.15rem;
-}
-
-.voice-picker summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0.15rem 0.1rem;
-  color: var(--muted);
-  font-size: 0.92rem;
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-
-.voice-picker summary::-webkit-details-marker { display: none; }
-.voice-picker summary::marker { content: ""; }
-
-.voice-row {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin: 0 0 0.35rem;
-}
-
-#voice-select {
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid #d9cbb6;
-  border-radius: 14px;
-  background: var(--card);
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 600;
-  box-shadow: var(--shadow);
-}
-
-#voice-preview {
-  flex: 0 0 auto;
-  padding-inline: 1rem;
-}
-
-.voice-empty {
-  margin: 0.35rem 0 0.15rem;
-  color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-
 .home-intro {
   margin: 0.2rem 0 0.9rem;
   color: var(--muted);
