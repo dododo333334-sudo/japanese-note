@@ -451,62 +451,6 @@
     return Number(parts[1]) + "/" + Number(parts[2]);
   }
 
-  function renderNote(note) {
-    noteEl.replaceChildren();
-    noteEl.appendChild(renderHeading(note));
-    noteEl.appendChild(sectionBlock("句型", note.patterns.map(function (item) {
-      return renderPhrase(item, "", "phrase");
-    }), "stack"));
-    if (note.grammar && note.grammar.length) {
-      noteEl.appendChild(sectionBlock("文法", note.grammar.map(function (item) {
-        return renderGrammar(item, "");
-      }), "stack"));
-    }
-    noteEl.appendChild(sectionBlock("單字", note.vocabulary.map(function (item) {
-      return renderPhrase(item, "", "phrase");
-    }), "vocab-list"));
-    if (note.examples && note.examples.length) {
-      noteEl.appendChild(sectionBlock("例句", note.examples.map(function (item) {
-        return renderPhrase(item, "", "phrase example");
-      }), "stack"));
-    }
-    if (note.corrections && note.corrections.length) {
-      noteEl.appendChild(sectionBlock("錯誤訂正", note.corrections.map(function (item) {
-        return renderCorrection(item, "");
-      }), "stack"));
-    }
-  }
-
-  function renderHeading(note) {
-    const header = document.createElement("header");
-    header.className = "note-head";
-    const eyebrow = document.createElement("p");
-    eyebrow.className = "eyebrow";
-    eyebrow.textContent = "主題";
-    const title = document.createElement("h2");
-    title.className = "topic";
-    title.textContent = note.topic;
-    const meta = document.createElement("p");
-    meta.className = "meta";
-    meta.textContent = formatLong(note.date);
-    const summary = document.createElement("p");
-    summary.className = "summary";
-    summary.textContent = summarize(note);
-    header.append(eyebrow, title, meta, summary);
-    return header;
-  }
-
-  function summarize(note) {
-    const parts = [
-      note.patterns.length + " 個句型",
-      note.vocabulary.length + " 個單字",
-    ];
-    if (note.grammar && note.grammar.length) parts.push(note.grammar.length + " 個文法");
-    if (note.examples && note.examples.length) parts.push(note.examples.length + " 個例句");
-    if (note.corrections && note.corrections.length) parts.push(note.corrections.length + " 則訂正");
-    return parts.join(" · ");
-  }
-
   function sectionBlock(title, nodes, className) {
     const section = document.createElement("section");
     const heading = document.createElement("h3");
@@ -771,17 +715,6 @@
       parent.appendChild(mark);
       cursor = at + needle.length;
     }
-  }
-
-  function formatShort(iso) {
-    const parts = iso.split("-").map(Number);
-    return parts[1] + "月" + parts[2] + "日";
-  }
-
-  function formatLong(iso) {
-    const parts = iso.split("-").map(Number);
-    const weekday = "日一二三四五六"[new Date(parts[0], parts[1] - 1, parts[2]).getDay()];
-    return parts[0] + "年" + parts[1] + "月" + parts[2] + "日（週" + weekday + "）";
   }
 
   function setStatus(text) {

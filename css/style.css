@@ -152,37 +152,7 @@ button:disabled {
   padding-inline: 1rem;
 }
 
-.day-switch {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 0.5rem;
-  align-items: center;
-  margin-top: 0.75rem;
-}
-
-.day-switch button {
-  padding-inline: 0.75rem;
-  white-space: nowrap;
-}
-
 #current-day { text-align: center; min-width: 0; }
-
-.current-date {
-  margin: 0;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-}
-
-.current-topic {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.86rem;
-  line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 #date-list {
   display: flex;
@@ -196,41 +166,6 @@ button:disabled {
 
 #date-list li { scroll-snap-align: start; }
 
-.date-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.05rem;
-  width: 12.5rem;
-  padding: 0.55rem 0.8rem;
-  border-radius: 14px;
-  text-align: left;
-  line-height: 1.35;
-}
-
-.chip-date {
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-
-.chip-topic {
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 400;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.date-chip[aria-current="date"] {
-  background: var(--ink-soft);
-  border-color: var(--ink-soft);
-  color: #fffdf8;
-}
-
-.date-chip[aria-current="date"] .chip-topic { color: #eadfce; }
-
 .status {
   margin: 1rem 0;
   padding: 0.9rem 1rem;
@@ -240,25 +175,13 @@ button:disabled {
   box-shadow: var(--shadow);
 }
 
-.no-results { color: var(--ink); }
-
-.note-head { margin: 0.4rem 0 0.2rem; }
-
-.eyebrow {
-  margin: 0;
-  color: var(--seal);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-
 .topic {
   margin: 0.15rem 0 0;
   font-size: 1.55rem;
   line-height: 1.35;
 }
 
-.meta, .summary {
+.meta {
   margin: 0.2rem 0 0;
   color: var(--muted);
   font-size: 0.92rem;
